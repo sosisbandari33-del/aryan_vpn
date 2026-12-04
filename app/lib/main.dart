@@ -18,6 +18,8 @@ import 'ui/app.dart';
 /// it on quit. Arguments: `--data-dir=<path>` (default: see
 /// [CoreLocator.dataDir]) and `--core=<path>` (default:
 /// [CoreProcess.executableFrom], `core\arman-vpn-core.exe` beside the app).
+const _enableAutoUpdates = bool.fromEnvironment('ENABLE_UPDATES', defaultValue: false);
+
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (Platform.isAndroid) return runAndroid();
@@ -47,8 +49,7 @@ Future<void> main(List<String> args) async {
     onHide: () => core.onScreen = false,
   );
   final navigatorKey = GlobalKey<NavigatorState>();
-  // Automatic background update checks are disabled in this personal build.
-  if (false) {
+  if (_enableAutoUpdates) {
     Updates.start(core, settings, args: args);
   }
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
@@ -98,7 +99,7 @@ Future<void> runAndroid() async {
     onShow: () => core.onScreen = true,
     onHide: () => core.onScreen = false,
   );
-  if (false) {
+  if (_enableAutoUpdates) {
     Updates.start(core, settings);
   }
   runApp(VpnApp(core: core, settings: settings));
