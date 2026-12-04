@@ -47,8 +47,10 @@ Future<void> main(List<String> args) async {
     onHide: () => core.onScreen = false,
   );
   final navigatorKey = GlobalKey<NavigatorState>();
-  // Before the desktop's: a version installed at the start goes first.
-  Updates.start(core, settings, args: args);
+  // Automatic background update checks are disabled in this personal build.
+  if (false) {
+    Updates.start(core, settings, args: args);
+  }
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     DesktopIntegration(
       core: core,
@@ -96,6 +98,8 @@ Future<void> runAndroid() async {
     onShow: () => core.onScreen = true,
     onHide: () => core.onScreen = false,
   );
-  Updates.start(core, settings);
+  if (false) {
+    Updates.start(core, settings);
+  }
   runApp(VpnApp(core: core, settings: settings));
 }

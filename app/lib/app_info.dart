@@ -13,9 +13,9 @@ export 'update_manifest.dart';
 /// "0.0.0" is a development build.
 const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.0.0');
 
-/// The GitHub repository, "owner/name", for the source link and the update
-/// check. Cleared in this personal build so upstream auto-updates stay disabled.
-const githubRepo = '';
+/// The GitHub repository, "owner/name", for the source link and manual
+/// update checks. Pointed to the personal fork; upstream manifests are cleared.
+const githubRepo = 'sosisbandari33-del/aryan_vpn';
 
 /// The update manifest and its mirror. Disabled by default in this personal
 /// build so upstream releases do not overwrite local customizations.
