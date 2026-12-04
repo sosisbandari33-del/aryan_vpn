@@ -10,7 +10,7 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'Arman VPN';
+  String get appTitle => 'Aryan VPN';
 
   @override
   String get navOverview => 'Genel bakış';
@@ -1687,7 +1687,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tunBusy =>
-      'Arman VPN\'in başka bir kopyası TUN modunu kullanıyor.';
+      'Aryan VPN\'in başka bir kopyası TUN modunu kullanıyor.';
 
   @override
   String get tunNoDriver =>
@@ -1714,11 +1714,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tunInstallPrompt =>
-      'Arman VPN, TUN modu için hizmeti yüklemek istiyor.';
+      'Aryan VPN, TUN modu için hizmeti yüklemek istiyor.';
 
   @override
   String get tunRemovePrompt =>
-      'Arman VPN, TUN modunun hizmetini kaldırmak istiyor.';
+      'Aryan VPN, TUN modunun hizmetini kaldırmak istiyor.';
 
   @override
   String tunRemoveFailed(String error) {
@@ -1976,4 +1976,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get resetSettingsDone => 'Ayarlar sıfırlandı';
+
+  @override
+  String get proxyRules => 'Force proxy rules';
+
+  @override
+  String get proxyRulesHint => 'One rule per line; overrides direct and WARP rules (except Block).';
+
+  @override
+  String get warpRules => 'WARP rules';
+
+  @override
+  String get warpRulesHint => 'One rule per line; routed directly through WARP when WARP is active. Leave empty to send all traffic through Mozilla.';
+
+  @override
+  String get restoreWarpRules => 'Restore default WARP rules';
+
+  @override
+  String get clearWarpRules => 'Clear WARP rules';
+
+  @override
+  String get warpBypassSocial => 'Route social media via WARP';
 }

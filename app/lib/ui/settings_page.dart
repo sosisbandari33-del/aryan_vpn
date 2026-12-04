@@ -195,11 +195,13 @@ List<(SettingsSection, String)> settingsIndex(AppLocalizations l) => [
   (SettingsSection.relay, l.sharedRelay),
   (SettingsSection.fragment, l.tlsFragment),
   (SettingsSection.warp, l.warp),
+  (SettingsSection.warp, l.warpBypassSocial),
   (SettingsSection.warp, l.warpMode),
   (SettingsSection.routing, l.blockAds),
   (SettingsSection.routing, l.blockRules),
   (SettingsSection.routing, l.bypassApps),
   (SettingsSection.routing, l.directRules),
+  (SettingsSection.routing, l.proxyRules),
   (SettingsSection.routing, l.region),
   (SettingsSection.routing, l.removeTunService),
   (SettingsSection.routing, l.resolveDomains),
@@ -209,6 +211,7 @@ List<(SettingsSection, String)> settingsIndex(AppLocalizations l) => [
   (SettingsSection.routing, l.rulesTitle),
   (SettingsSection.routing, l.sectionRouting),
   (SettingsSection.routing, l.testDestination),
+  (SettingsSection.routing, l.warpRules),
   (SettingsSection.tun, l.sectionTun),
   (SettingsSection.tun, l.tunPrograms),
   (SettingsSection.tun, l.udpNoticeSetting),
@@ -1073,6 +1076,16 @@ class _SettingsPageState extends State<SettingsPage> {
               l.warpModeOffHint,
             ],
           ),
+          _Row(
+            icon: Icons.alt_route_rounded,
+            label: l.warpBypassSocial,
+            child: Switch(
+              value: _list(['routing', 'warp']).isNotEmpty,
+              onChanged: _saving
+                  ? null
+                  : (v) => v ? _restoreWarpRules() : _clearWarpRules(),
+            ),
+          ),
           const SizedBox(height: 12),
           WarpDetails(core: _core),
         ],
@@ -1251,6 +1264,16 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               const SizedBox(height: 16),
               _TextSetting(
+                label: l.proxyRules,
+                hint: l.proxyRulesHint,
+                value: _list(['routing', 'proxy']).join('\n'),
+                multiline: true,
+                onSave: (v) => _save({
+                  ['routing', 'proxy']: _lines(v),
+                }),
+              ),
+              const SizedBox(height: 16),
+              _TextSetting(
                 label: l.blockRules,
                 hint: l.blockRulesHint,
                 value: _list(['routing', 'block']).join('\n'),
@@ -1258,6 +1281,33 @@ class _SettingsPageState extends State<SettingsPage> {
                 onSave: (v) => _save({
                   ['routing', 'block']: _lines(v),
                 }),
+              ),
+              const SizedBox(height: 16),
+              _TextSetting(
+                label: l.warpRules,
+                hint: l.warpRulesHint,
+                value: _list(['routing', 'warp']).join('\n'),
+                multiline: true,
+                onSave: (v) => _save({
+                  ['routing', 'warp']: _lines(v),
+                }),
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    onPressed: _saving ? null : _restoreWarpRules,
+                    icon: const Icon(Icons.restore_rounded, size: 18),
+                    label: Text(l.restoreWarpRules),
+                  ),
+                  TextButton.icon(
+                    onPressed: _saving || _list(['routing', 'warp']).isEmpty
+                        ? null
+                        : _clearWarpRules,
+                    icon: const Icon(Icons.clear_all_rounded, size: 18),
+                    label: Text(l.clearWarpRules),
+                  ),
+                ],
               ),
               _Expand(
                 title: l.ruleSyntaxTitle,
@@ -1337,6 +1387,22 @@ class _SettingsPageState extends State<SettingsPage> {
       ],
     });
   }
+
+  Future<void> _restoreWarpRules() async {
+    RoutingInfo? info;
+    final ok = await runShowingErrors(context, () async {
+      info = await _core.call((api) => api.routing());
+    });
+    final defaults = info?.defaultWarpRules;
+    if (!ok || defaults == null || defaults.isEmpty || !mounted) return;
+    await _save({
+      ['routing', 'warp']: defaults,
+    });
+  }
+
+  Future<void> _clearWarpRules() => _save({
+    ['routing', 'warp']: const <String>[],
+  });
 
   /// The programs that skip the VPN (the core's tun.programs), in order;
   /// path is where one was chosen from ("" for a name typed by hand). Only
@@ -3203,6 +3269,7 @@ class _DestinationTestState extends State<_DestinationTest> {
     final (text, color) = switch (r?.route) {
       'direct' => (l.routeDirect, StatusColors.good),
       'block' => (l.routeBlock, StatusColors.bad),
+      'warp' => (l.connRouteWarp, theme.colorScheme.tertiary),
       _ => (l.routeProxy, theme.colorScheme.primary),
     };
     return Column(

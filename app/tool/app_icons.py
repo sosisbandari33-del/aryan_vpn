@@ -240,11 +240,12 @@ def core(tile_art):
     art_layer(tile_art, 192, 1.0).save(os.path.join(CORE, 'internal', 'service', 'web', 'icon.png'), optimize=True)
 
 
-# The tray's state colors: green while connected, red on an error, and the
-# core's own: blue while Windows' system proxy points at the proxy, faded
-# while asleep.
+# The tray's state colors: green while connected (proxy only), blue while
+# Windows' system proxy points at the proxy, purple in TUN mode, red on an
+# error, and faded while asleep.
 DOT_GOOD, DOT_BAD = (63, 225, 176), (226, 40, 80)
 DOT_SET = (96, 165, 250)
+DOT_TUN = (168, 85, 247)
 TRAY_SIZES = [16, 20, 24, 32, 48, 64]
 
 
@@ -290,7 +291,11 @@ def tray():
     icons = {
         'off': tray_icon(),
         'on': tray_icon(dot=DOT_GOOD),
-        'idle': tray_icon(dot=DOT_GOOD),
+        'idle': tray_icon(dot=asleep(DOT_GOOD)),
+        'set': tray_icon(dot=DOT_SET),
+        'set_idle': tray_icon(dot=asleep(DOT_SET)),
+        'tun': tray_icon(dot=DOT_TUN),
+        'tun_idle': tray_icon(dot=asleep(DOT_TUN)),
         'error': tray_icon(dot=DOT_BAD),
     }
     # Connecting: each ring in turn, along the path.

@@ -160,16 +160,20 @@ func TestDestinationTest(t *testing.T) {
 	cfg.Routing.Region = ""
 	cfg.Routing.Direct = []string{"domain:shop.ir", "10.0.0.0/8"}
 	cfg.Routing.Block = []string{"full:ads.example"}
+	cfg.Routing.Proxy = []string{"full:force.shop.ir"}
+	cfg.Routing.Warp = []string{"domain:video.example"}
 	if _, err := d.updateSettings(cfg, nil); err != nil {
 		t.Fatal(err)
 	}
 	for target, want := range map[string]destinationTest{
-		"https://www.shop.ir/cart?x=1": {Host: "www.shop.ir", Port: "443", Route: "direct", Rule: "domain:shop.ir"},
-		"10.1.2.3:9898":                {Host: "10.1.2.3", Port: "9898", Route: "direct", Rule: "10.0.0.0/8"},
-		"192.168.1.1":                  {Host: "192.168.1.1", Route: "direct", Rule: "geoip:private"},
-		"ads.example":                  {Host: "ads.example", Route: "block", Rule: "full:ads.example"},
-		"example.com:9898":             {Host: "example.com", Port: "9898", Route: "proxy", PortRefused: true},
-		"[2001:db8::1]:443":            {Host: "2001:db8::1", Port: "443", Route: "proxy"},
+		"https://www.shop.ir/cart?x=1":   {Host: "www.shop.ir", Port: "443", Route: "direct", Rule: "domain:shop.ir"},
+		"https://force.shop.ir/login":    {Host: "force.shop.ir", Port: "443", Route: "proxy", Rule: "full:force.shop.ir"},
+		"https://cdn.video.example/play": {Host: "cdn.video.example", Port: "443", Route: "warp", Rule: "domain:video.example"},
+		"10.1.2.3:9898":                  {Host: "10.1.2.3", Port: "9898", Route: "direct", Rule: "10.0.0.0/8"},
+		"192.168.1.1":                    {Host: "192.168.1.1", Route: "direct", Rule: "geoip:private"},
+		"ads.example":                    {Host: "ads.example", Route: "block", Rule: "full:ads.example"},
+		"example.com:9898":               {Host: "example.com", Port: "9898", Route: "proxy", PortRefused: true},
+		"[2001:db8::1]:443":              {Host: "2001:db8::1", Port: "443", Route: "proxy"},
 		// Mozilla refuses port 53, but this program answers DNS itself.
 		"1.1.1.1:53":   {Host: "1.1.1.1", Port: "53", Route: "proxy", Note: "DNS to port 53 is answered by this program, with DNS over HTTPS through Mozilla."},
 		"10.0.0.53:53": {Host: "10.0.0.53", Port: "53", Route: "direct", Rule: "10.0.0.0/8"},

@@ -191,6 +191,11 @@ class RoutingInfo {
         for (final r in (j['region_rules'] as List<Object?>? ?? const []))
           _str(r),
       ],
+      defaultWarpRules = [
+        for (final r
+            in (j['default_warp_rules'] as List<Object?>? ?? const []))
+          _str(r),
+      ],
       active = _bool(j['active']),
       summary = _str(j['summary']),
       error = _str(j['error']),
@@ -224,6 +229,9 @@ class RoutingInfo {
 
   /// The Direct rules the routing region adds by itself.
   final List<String> regionRules;
+
+  /// The core's default WARP routing rules (social/video shortcuts).
+  final List<String> defaultWarpRules;
   final bool active;
   final String summary;
   final String error;

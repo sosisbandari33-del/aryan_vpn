@@ -176,11 +176,13 @@ type Routing struct {
 	// put in Direct, where the user can change them; another region
 	// replaces them with its own.
 	Region string `json:"region"`
-	// Direct and Block are rules: geosite:TAG, geoip:TAG, ext:FILE:TAG,
+	// Direct, Block, and Proxy are rules: geosite:TAG, geoip:TAG, ext:FILE:TAG,
 	// domain:NAME, full:NAME, keyword:TEXT, regexp:EXPR, an IP, or a CIDR.
-	// Block wins. Direct holds the region's presets and the user's rules.
+	// Block wins; Proxy overrides Direct and Warp. Direct holds the region's
+	// presets and the user's rules.
 	Direct []string `json:"direct"`
 	Block  []string `json:"block"`
+	Proxy  []string `json:"proxy"`
 	// Warp are rules for the connections that go through WARP alone, not on
 	// to Mozilla, while WARP carries the connections (network.warp_enabled):
 	// sites that work from Iran's address WARP shows, sent the shorter way
@@ -428,6 +430,7 @@ func Default() Config {
 			Region:         routing.RegionIran,
 			Direct:         routing.RegionRules(routing.RegionIran),
 			Block:          []string{},
+			Proxy:          []string{},
 			Warp:           append([]string(nil), DefaultWarpRules...),
 			GeoSiteURL:     routing.DefaultGeoSiteURL,
 			GeoIPURL:       routing.DefaultGeoIPURL,
@@ -582,6 +585,9 @@ func Load(path string) (cfg Config, created bool, err error) {
 	}
 	if cfg.Routing.Block == nil {
 		cfg.Routing.Block = []string{}
+	}
+	if cfg.Routing.Proxy == nil {
+		cfg.Routing.Proxy = []string{}
 	}
 	cfg.Tun.Programs = CleanTunPrograms(cfg.Tun.Programs)
 	// Version 1 added the region's preset rules by itself; they are in
@@ -893,6 +899,9 @@ func (c Config) Validate() error {
 	}
 	if err := routing.Validate(r.Block); err != nil {
 		return fmt.Errorf("routing.block: %w", err)
+	}
+	if err := routing.Validate(r.Proxy); err != nil {
+		return fmt.Errorf("routing.proxy: %w", err)
 	}
 	if err := routing.Validate(r.Warp); err != nil {
 		return fmt.Errorf("routing.warp: %w", err)

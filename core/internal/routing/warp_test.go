@@ -12,18 +12,20 @@ func TestWarpRules(t *testing.T) {
 		Dir:    t.TempDir(),
 		Direct: []string{"domain:web.chat.example"},
 		Block:  []string{"domain:ads.chat.example"},
+		Proxy:  []string{"domain:force.chat.example"},
 		Warp:   []string{"domain:chat.example", "domain:chat.test", "198.51.100.0/24"},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for host, want := range map[string]Action{
-		"chat.example":     Warp,
-		"cdn.chat.example": Warp,
-		"198.51.100.7":     Warp,
-		"web.chat.example": Direct,
-		"ads.chat.example": Block,
-		"example.com":      Proxy,
+		"chat.example":       Warp,
+		"cdn.chat.example":   Warp,
+		"198.51.100.7":       Warp,
+		"web.chat.example":   Direct,
+		"force.chat.example": Proxy,
+		"ads.chat.example":   Block,
+		"example.com":        Proxy,
 	} {
 		if got := r.Decide(context.Background(), host, nil); got != want {
 			t.Errorf("%s: %s, want %s", host, got, want)

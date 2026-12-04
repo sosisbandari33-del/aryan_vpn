@@ -273,10 +273,13 @@ class DesktopIntegration {
           : l.coreConnecting;
     } else {
       state = PhaseLook.of(l, status).label;
+      final sleeping = status.proxy?.sleepingSince != null;
       icon = switch (status.state.phase) {
         Phase.running when status.autoConnecting => 'busy',
-        Phase.running when status.proxy?.sleepingSince != null => 'idle',
-        Phase.running => 'on',
+        Phase.running when status.tunMode => sleeping ? 'tun_idle' : 'tun',
+        Phase.running when status.systemProxySet =>
+          sleeping ? 'set_idle' : 'set',
+        Phase.running => sleeping ? 'idle' : 'on',
         Phase.error => 'error',
         Phase.off => 'off',
         // A wait can last hours (no internet, or no account until the

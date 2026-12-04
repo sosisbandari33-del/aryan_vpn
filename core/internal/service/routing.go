@@ -55,7 +55,10 @@ type routingView struct {
 	Direct []string `json:"direct"`
 	// RegionRules are the Direct rules the region adds by itself (before
 	// the user's own), so the app can show them.
-	RegionRules []string `json:"region_rules"`
+	RegionRules      []string `json:"region_rules"`
+	Proxy            []string `json:"proxy,omitempty"`
+	Warp             []string `json:"warp,omitempty"`
+	DefaultWarpRules []string `json:"default_warp_rules,omitempty"`
 	// Source is the offered list set the lists come from ("" for lists
 	// set by hand); Sources are the offered ones.
 	Source    string             `json:"source"`
@@ -73,7 +76,8 @@ type routingView struct {
 func routingChanged(a, b config.Routing) bool {
 	return a.Enabled != b.Enabled || a.Region != b.Region || a.ResolveDomains != b.ResolveDomains || a.GeoSiteURL != b.GeoSiteURL ||
 		a.GeoIPURL != b.GeoIPURL || a.UpdateInterval != b.UpdateInterval ||
-		!slices.Equal(a.Direct, b.Direct) || !slices.Equal(a.Block, b.Block)
+		!slices.Equal(a.Direct, b.Direct) || !slices.Equal(a.Block, b.Block) ||
+		!slices.Equal(a.Proxy, b.Proxy) || !slices.Equal(a.Warp, b.Warp)
 }
 
 // applyRouting builds the router for cfg (the region's preset Direct rules
@@ -85,7 +89,7 @@ func (d *Daemon) applyRouting(cfg config.Routing) {
 	var router *routing.Router
 	var problem string
 	if cfg.Enabled {
-		built, err := routing.New(routing.Config{Dir: d.paths.RoutingDir, Direct: cfg.Direct, Block: cfg.Block, Warp: cfg.Warp, ResolveDomains: cfg.ResolveDomains})
+		built, err := routing.New(routing.Config{Dir: d.paths.RoutingDir, Direct: cfg.Direct, Block: cfg.Block, Proxy: cfg.Proxy, Warp: cfg.Warp, ResolveDomains: cfg.ResolveDomains})
 		if err != nil {
 			problem = err.Error()
 			logx.Warn("routing is on but everything goes through the proxy until its lists load err=%s", problem)
@@ -419,7 +423,7 @@ func splitTarget(target string) (host, port string, err error) {
 // routingView reports the routing state.
 func (d *Daemon) routingView() routingView {
 	cfg := d.config().Routing
-	view := routingView{Enabled: cfg.Enabled, Region: cfg.Region, Direct: cfg.Direct, RegionRules: routing.RegionRules(cfg.Region), Files: routing.Files(d.paths.RoutingDir, routingFiles(cfg)), Sources: routing.Sources}
+	view := routingView{Enabled: cfg.Enabled, Region: cfg.Region, Direct: cfg.Direct, RegionRules: routing.RegionRules(cfg.Region), Proxy: cfg.Proxy, Warp: cfg.Warp, DefaultWarpRules: config.DefaultWarpRules, Files: routing.Files(d.paths.RoutingDir, routingFiles(cfg)), Sources: routing.Sources}
 	if src, ok := routing.SourceOf(cfg.GeoSiteURL, cfg.GeoIPURL); ok {
 		view.Source = src.ID
 	}
@@ -440,5 +444,10 @@ func (d *Daemon) routingView() routingView {
 // routingFiles are the other geosite files the rules name (ext:), such as
 // iran.dat, downloaded with the two lists.
 func routingFiles(cfg config.Routing) []routing.ExtraFile {
-	return routing.FilesFor(append(append([]string{}, cfg.Direct...), cfg.Block...))
+	all := make([]string, 0, len(cfg.Direct)+len(cfg.Block)+len(cfg.Proxy)+len(cfg.Warp))
+	all = append(all, cfg.Direct...)
+	all = append(all, cfg.Block...)
+	all = append(all, cfg.Proxy...)
+	all = append(all, cfg.Warp...)
+	return routing.FilesFor(all)
 }

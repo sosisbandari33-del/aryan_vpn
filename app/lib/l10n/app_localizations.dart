@@ -126,7 +126,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Arman VPN'**
+  /// **'Aryan VPN'**
   String get appTitle;
 
   /// No description provided for @navOverview.
@@ -2964,7 +2964,7 @@ abstract class AppLocalizations {
   /// No description provided for @tunBusy.
   ///
   /// In en, this message translates to:
-  /// **'Another copy of Arman VPN is using TUN mode.'**
+  /// **'Another copy of Aryan VPN is using TUN mode.'**
   String get tunBusy;
 
   /// No description provided for @tunNoDriver.
@@ -3012,13 +3012,13 @@ abstract class AppLocalizations {
   /// macOS: the reason its administrator password prompt shows when the app installs the TUN mode's service.
   ///
   /// In en, this message translates to:
-  /// **'Arman VPN wants to install the service for TUN mode.'**
+  /// **'Aryan VPN wants to install the service for TUN mode.'**
   String get tunInstallPrompt;
 
   /// macOS: the reason its administrator password prompt shows when the app removes the TUN mode's service while the service does not run.
   ///
   /// In en, this message translates to:
-  /// **'Arman VPN wants to remove the service for TUN mode.'**
+  /// **'Aryan VPN wants to remove the service for TUN mode.'**
   String get tunRemovePrompt;
 
   /// No description provided for @tunRemoveFailed.
@@ -3500,6 +3500,34 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings reset'**
   String get resetSettingsDone;
+
+  /// In en, this message translates to:
+  /// **'Force proxy rules'**
+  String get proxyRules;
+
+  /// In en, this message translates to:
+  /// **'One rule per line; overrides direct and WARP rules (except Block).'**
+  String get proxyRulesHint;
+
+  /// In en, this message translates to:
+  /// **'WARP rules'**
+  String get warpRules;
+
+  /// In en, this message translates to:
+  /// **'One rule per line; routed directly through WARP when WARP is active. Leave empty to send all traffic through Mozilla.'**
+  String get warpRulesHint;
+
+  /// In en, this message translates to:
+  /// **'Restore default WARP rules'**
+  String get restoreWarpRules;
+
+  /// In en, this message translates to:
+  /// **'Clear WARP rules'**
+  String get clearWarpRules;
+
+  /// In en, this message translates to:
+  /// **'Route social media via WARP'**
+  String get warpBypassSocial;
 }
 
 class _AppLocalizationsDelegate

@@ -14,20 +14,18 @@ export 'update_manifest.dart';
 const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.0.0');
 
 /// The GitHub repository, "owner/name", for the source link and the update
-/// check.
-const githubRepo = 'armanlife/arman-vpn-client';
+/// check. Cleared in this personal build so upstream auto-updates stay disabled.
+const githubRepo = '';
 
-/// The update manifest and its mirror. A build may name others
-/// (--dart-define=UPDATE_MANIFEST_URL=..., UPDATE_MANIFEST_MIRROR=...) to
-/// show a manifest that is not published yet on a device, without touching
-/// the one every installed app reads.
+/// The update manifest and its mirror. Disabled by default in this personal
+/// build so upstream releases do not overwrite local customizations.
 const updateManifestUrl = String.fromEnvironment(
   'UPDATE_MANIFEST_URL',
-  defaultValue: 'https://raw.githubusercontent.com/arman-org/update-manifests/main/arman-vpn-client/updates.json',
+  defaultValue: '',
 );
 const updateManifestMirror = String.fromEnvironment(
   'UPDATE_MANIFEST_MIRROR',
-  defaultValue: 'https://cdn.jsdelivr.net/gh/arman-org/update-manifests@main/arman-vpn-client/updates.json',
+  defaultValue: '',
 );
 
 /// A release server used instead of GitHub, to try updates with a local
