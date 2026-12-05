@@ -117,6 +117,8 @@ type AccountView struct {
 type StatusView struct {
 	State engineState `json:"state"`
 	Proxy *proxyView  `json:"proxy,omitempty"`
+	// GamingMode is the active gaming preset.
+	GamingMode config.GamingMode `json:"gaming_mode,omitempty"`
 	// Selection is the chosen location even while the proxy is off:
 	// proxy.country ("" recommended, "fastest", or a country), and
 	// SelectionName the server list's name for a country.
@@ -216,6 +218,7 @@ func (d *Daemon) StatusView() (StatusView, error) {
 	view.ConnectPending = d.connectAttempt != nil
 	view.ConnectFailure = d.connectFailure
 	view.Selection = cfg.Proxy.Country
+	view.GamingMode = cfg.GamingMode
 	view.NetworkChangedAt = d.networkChangedAt
 	view.NoNetwork = netstate.ReportedDown()
 	view.UpstreamProxy = cfg.Network.UpstreamProxyInUse()
@@ -999,6 +1002,33 @@ func (s *dashboardServer) handleSetLocation(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"saved": true})
+}
+
+func (s *dashboardServer) handleSetGamingMode(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Mode config.GamingMode `json:"mode"`
+	}
+	if !readJSON(w, r, &in) {
+		return
+	}
+	if err := s.d.SetGamingMode(in.Mode); err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"saved": true})
+}
+
+// SetGamingMode applies a gaming mode preset and saves the configuration.
+func (d *Daemon) SetGamingMode(mode config.GamingMode) error {
+	prev := d.config()
+	cfg := prev
+	cfg.GamingMode = mode
+	// Apply the gaming mode preset
+	cfg = config.ApplyGamingMode(cfg, mode)
+	if _, err := d.updateSettings(cfg, nil); err != nil {
+		return err
+	}
+	return nil
 }
 
 // SetLocation stores proxy.country and restarts the engine when it changed.

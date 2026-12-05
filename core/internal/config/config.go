@@ -64,20 +64,32 @@ const (
 	// (service.Daemon.mustWaitForNetwork); that was a setting too.
 )
 
+// GamingMode selects a preset optimized for gaming.
+type GamingMode string
+
+const (
+	GamingModeOff                   GamingMode = ""         // No gaming preset
+	GamingModeWARPOnly              GamingMode = "warp_only"              // WARP only, no Mozilla
+	GamingModeMozillaWARPHybrid     GamingMode = "mozilla_warp_hybrid"    // Mozilla primary, WARP fallback for UDP/gaming
+	GamingModeTUNSmartRouting       GamingMode = "tun_smart_routing"      // TUN mode with smart routing for games
+)
+
 // Config is the complete daemon configuration.
 type Config struct {
-	Version   int       `json:"version"`
-	Proxy     Proxy     `json:"proxy"`
-	Accounts  Accounts  `json:"accounts"`
-	Dashboard Dashboard `json:"dashboard"`
-	Network   Network   `json:"network"`
-	DNS       DNS       `json:"dns"`
-	Routing   Routing   `json:"routing"`
+	Version     int         `json:"version"`
+	Proxy       Proxy       `json:"proxy"`
+	Accounts    Accounts    `json:"accounts"`
+	Dashboard   Dashboard   `json:"dashboard"`
+	Network     Network     `json:"network"`
+	DNS         DNS         `json:"dns"`
+	Routing     Routing     `json:"routing"`
 	// SystemProxy is separate from Proxy so that switching it does not
 	// restart the proxy.
 	SystemProxy SystemProxy `json:"system_proxy"`
 	Tun         Tun         `json:"tun"`
 	Logging     Logging     `json:"logging"`
+	// GamingMode selects a preset optimized for gaming.
+	GamingMode GamingMode `json:"gaming_mode,omitempty"`
 }
 
 // Tun is the TUN mode's own settings (system_proxy.mode "tun").
@@ -436,7 +448,75 @@ func Default() Config {
 			GeoIPURL:       routing.DefaultGeoIPURL,
 			UpdateInterval: Duration(DefaultRoutingUpdateInterval),
 		},
+		GamingMode: GamingModeOff,
 	}
+}
+
+// ApplyGamingMode applies the gaming mode preset to the configuration.
+// It returns a new config with the preset applied.
+func ApplyGamingMode(cfg Config, mode GamingMode) Config {
+	switch mode {
+	case GamingModeWARPOnly:
+		// WARP only: everything through Cloudflare WARP, no Mozilla
+		cfg.Network.WarpOnly = true
+		cfg.Network.WarpEnabled = true
+		cfg.Network.WarpAlways = false
+		cfg.SystemProxy.Mode = SystemProxyTun
+		cfg.Tun.QUIC = true
+		cfg.Tun.MTU = 1380
+		cfg.Proxy.IdleSleep = 0 // never sleep
+		cfg.Proxy.Transport = "h3" // prefer HTTP/3
+		cfg.Proxy.UpstreamConnections = 4
+		cfg.Routing.Enabled = false
+	case GamingModeMozillaWARPHybrid:
+		// Mozilla primary, WARP fallback for UDP/gaming
+		cfg.Network.WarpEnabled = true
+		cfg.Network.WarpAlways = false
+		cfg.Network.WarpOnly = false
+		cfg.SystemProxy.Mode = SystemProxyTun
+		cfg.Tun.QUIC = true
+		cfg.Tun.MTU = 1380
+		cfg.Proxy.IdleSleep = 0
+		cfg.Proxy.Transport = "h3"
+		cfg.Proxy.UpstreamConnections = 4
+		cfg.Routing.Enabled = true
+		cfg.Routing.Region = routing.RegionIran
+		cfg.Routing.Direct = routing.RegionRules(routing.RegionIran)
+		// Add gaming-related rules to WARP routing
+		cfg.Routing.Warp = append([]string(nil), DefaultWarpRules...)
+	case GamingModeTUNSmartRouting:
+		// TUN mode with smart routing: games Direct, rest through VPN
+		cfg.SystemProxy.Mode = SystemProxyTun
+		cfg.Tun.QUIC = true
+		cfg.Tun.MTU = 1380
+		cfg.Proxy.IdleSleep = 0
+		cfg.Proxy.Transport = "h3"
+		cfg.Proxy.UpstreamConnections = 4
+		cfg.Routing.Enabled = true
+		cfg.Routing.Region = routing.RegionIran
+		cfg.Routing.Direct = routing.RegionRules(routing.RegionIran)
+		// Common game ports/ranges that should go direct
+		cfg.Routing.Direct = append(cfg.Routing.Direct,
+			// Steam
+			"geoip:steam",
+			// Battle.net, Blizzard
+			"domain:blizzard.com", "domain:battle.net",
+			// Riot Games
+			"domain:riotgames.com", "domain:valorant.com", "domain:leagueoflegends.com",
+			// Epic Games
+			"domain:epicgames.com", "domain:unrealengine.com",
+			// EA/Origin
+			"domain:ea.com", "domain:origin.com",
+			// Ubisoft
+			"domain:ubisoft.com", "domain:uplay.com",
+			// Discord (voice)
+			"domain:discord.gg", "domain:discord.com",
+			// Common game UDP ports (Minecraft, etc.)
+		)
+	default:
+		// GamingModeOff: no changes
+	}
+	return cfg
 }
 
 // ResetConnection is cfg with the connection's own settings back at their
@@ -450,7 +530,7 @@ func Default() Config {
 // location, the routing region and rules, the
 // programs left out of the TUN, the local proxy's address and login, the
 // idle sleep, the accounts, the dashboard, the system proxy mode, and the
-// log detail.
+// log detail. GamingMode is preserved as a user preference.
 func ResetConnection(cfg Config) Config {
 	def := Default()
 	cfg.Proxy.Transport = def.Proxy.Transport
@@ -918,6 +998,11 @@ func (c Config) Validate() error {
 	case SystemProxySet, SystemProxyClear, SystemProxyTun:
 	default:
 		return fmt.Errorf("system_proxy.mode %q is not supported; it must be %q, %q, or %q", c.SystemProxy.Mode, SystemProxySet, SystemProxyClear, SystemProxyTun)
+	}
+	switch c.GamingMode {
+	case GamingModeOff, GamingModeWARPOnly, GamingModeMozillaWARPHybrid, GamingModeTUNSmartRouting:
+	default:
+		return fmt.Errorf("gaming_mode %q is not supported; it must be empty, %q, %q, or %q", c.GamingMode, GamingModeWARPOnly, GamingModeMozillaWARPHybrid, GamingModeTUNSmartRouting)
 	}
 	if c.Tun.MTU != 0 && (c.Tun.MTU < MinTunMTU || c.Tun.MTU > MaxTunMTU) {
 		return fmt.Errorf("tun.mtu must be 0 (automatic) or from %d to %d, not %d", MinTunMTU, MaxTunMTU, c.Tun.MTU)

@@ -1058,6 +1058,18 @@
   "@sectionTun": {
     "description": "The computer's settings section for TUN mode, after Routing."
   },
+  "sectionGaming": "Gaming Mode",
+  "@sectionGaming": {
+    "description": "The settings section for gaming presets."
+  },
+  "gamingMode": "Gaming Mode",
+  "gamingModeOff": "Off",
+  "gamingModeWarpOnly": "WARP Only",
+  "gamingModeWarpOnlyHint": "Everything through Cloudflare WARP. Best UDP support, no Mozilla.",
+  "gamingModeMozillaWarpHybrid": "Mozilla + WARP Hybrid",
+  "gamingModeMozillaWarpHybridHint": "Mozilla primary, WARP fallback for UDP/gaming. TUN mode enabled.",
+  "gamingModeTunSmartRouting": "TUN + Smart Routing",
+  "gamingModeTunSmartRoutingHint": "TUN mode with smart routing: games go direct, rest through VPN.",
   "tunPrograms": "Programs that bypass the VPN",
   "tunProgramsHint": "They connect directly, not through Mozilla. Only for programs that work without a VPN.",
   "tunProgramsEmpty": "No programs yet.",

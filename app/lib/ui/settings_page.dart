@@ -86,6 +86,7 @@ enum SettingsSection {
   routing,
   usage,
   tun,
+  gaming,
   advanced,
 }
 
@@ -105,6 +106,7 @@ List<(String, List<SettingsEntry>)> settingsGroups(
     [
       (SettingsSection.general, Icons.tune_rounded, l.sectionGeneral),
       (SettingsSection.connection, Icons.computer_rounded, l.sectionConnection),
+      (SettingsSection.gaming, Icons.sports_esports_rounded, l.gamingMode),
       (SettingsSection.routing, Icons.alt_route_rounded, l.sectionRouting),
       (SettingsSection.dns, Icons.dns_rounded, l.sectionDns),
       if (tun) (SettingsSection.tun, Icons.vpn_lock_rounded, l.sectionTun),
@@ -617,6 +619,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 SettingsSection.routing => _routing(l),
                 SettingsSection.tun => _tun(l),
                 SettingsSection.dns => _dns(l),
+                SettingsSection.gaming => _gaming(l),
                 _ => _advanced(l),
               },
           ],
@@ -1700,6 +1703,52 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const Divider(height: 24),
           _DnsTest(core: _core, servers: servers),
+        ],
+      ),
+    );
+  }
+
+  /// Gaming Mode presets for optimized gaming experience.
+  Widget _gaming(AppLocalizations l) {
+    final mode = _str(['gaming_mode']);
+    return Panel(
+      title: l.sectionGaming,
+      icon: Icons.sports_esports_rounded,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.gamingModeHint,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 12),
+          _Choice<String>(
+            icon: Icons.tune_rounded,
+            title: l.gamingMode,
+            value: mode.isEmpty ? 'off' : mode,
+            onChanged: _saving
+                ? null
+                : (v) async {
+                    await _save({
+                      ['gaming_mode']: v,
+                    });
+                    if (!mounted) return;
+                    // Gaming mode preset applied; config will be reloaded by _load()
+                    _toast(l.saved);
+                  },
+            options: [
+              ('off', l.gamingModeOff, null),
+              ('warp_only', l.gamingModeWarpOnly, null),
+              ('mozilla_warp_hybrid', l.gamingModeMozillaWarpHybrid, null),
+              ('tun_smart_routing', l.gamingModeTunSmartRouting, null),
+            ],
+            hints: [
+              null,
+              l.gamingModeWarpOnlyHint,
+              l.gamingModeMozillaWarpHybridHint,
+              l.gamingModeTunSmartRoutingHint,
+            ],
+          ),
         ],
       ),
     );
